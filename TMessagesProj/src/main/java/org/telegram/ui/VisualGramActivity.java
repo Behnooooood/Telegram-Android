@@ -357,6 +357,152 @@ public class VisualGramActivity extends BaseFragment {
             refreshHistory.run();
         });
 
+
+        TextView giftsTitle = new TextView(context);
+        giftsTitle.setText("Visual gifts preview");
+        giftsTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17);
+        giftsTitle.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        giftsTitle.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+        LinearLayout.LayoutParams giftsTitleParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        giftsTitleParams.topMargin = dp(30);
+        content.addView(giftsTitle, giftsTitleParams);
+
+        TextView giftsNote = new TextView(context);
+        giftsNote.setText("Create a private visual gift list for your own Appearance Lab previews. These entries are stored on this device only; they are not Telegram gifts, purchases, transfers, or proof of ownership.");
+        giftsNote.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+        giftsNote.setTextColor(0xff777777);
+        LinearLayout.LayoutParams giftsNoteParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        giftsNoteParams.topMargin = dp(6);
+        content.addView(giftsNote, giftsNoteParams);
+
+        EditText giftNameInput = new EditText(context);
+        giftNameInput.setSingleLine(true);
+        giftNameInput.setHint("Gift display name");
+        giftNameInput.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        giftNameInput.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+        giftNameInput.setHintTextColor(0xff888888);
+        giftNameInput.setBackground(Theme.createRoundRectDrawable(dp(10), getThemedColor(Theme.key_windowBackgroundGray)));
+        LinearLayout.LayoutParams giftNameParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(50));
+        giftNameParams.topMargin = dp(12);
+        content.addView(giftNameInput, giftNameParams);
+
+        EditText giftDescriptionInput = new EditText(context);
+        giftDescriptionInput.setSingleLine(true);
+        giftDescriptionInput.setHint("Description (optional)");
+        giftDescriptionInput.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        giftDescriptionInput.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+        giftDescriptionInput.setHintTextColor(0xff888888);
+        giftDescriptionInput.setBackground(Theme.createRoundRectDrawable(dp(10), getThemedColor(Theme.key_windowBackgroundGray)));
+        LinearLayout.LayoutParams giftDescriptionParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(50));
+        giftDescriptionParams.topMargin = dp(8);
+        content.addView(giftDescriptionInput, giftDescriptionParams);
+
+        Button addGiftButton = new Button(context);
+        addGiftButton.setText("Add visual gift");
+        addGiftButton.setAllCaps(false);
+        LinearLayout.LayoutParams addGiftParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        addGiftParams.topMargin = dp(8);
+        content.addView(addGiftButton, addGiftParams);
+
+        TextView giftsStatus = new TextView(context);
+        giftsStatus.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+        giftsStatus.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+        LinearLayout.LayoutParams giftsStatusParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        giftsStatusParams.topMargin = dp(8);
+        content.addView(giftsStatus, giftsStatusParams);
+
+        LinearLayout giftsList = new LinearLayout(context);
+        giftsList.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams giftsListParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        giftsListParams.topMargin = dp(8);
+        content.addView(giftsList, giftsListParams);
+
+        Button clearGiftsButton = new Button(context);
+        clearGiftsButton.setText("Clear visual gifts");
+        clearGiftsButton.setAllCaps(false);
+        LinearLayout.LayoutParams clearGiftsParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        clearGiftsParams.topMargin = dp(4);
+        content.addView(clearGiftsButton, clearGiftsParams);
+
+        String giftsKey = "visual_gifts_account_" + currentAccount;
+        Runnable refreshGifts = () -> {
+            giftsList.removeAllViews();
+            try {
+                JSONArray gifts = new JSONArray(preferences.getString(giftsKey, "[]"));
+                if (gifts.length() == 0) {
+                    TextView empty = new TextView(context);
+                    empty.setText("No visual gifts added yet.");
+                    empty.setTextColor(0xff777777);
+                    empty.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                    giftsList.addView(empty);
+                }
+                for (int i = 0; i < gifts.length(); i++) {
+                    JSONObject gift = gifts.getJSONObject(i);
+                    String name = gift.optString("name", "Visual gift");
+                    String details = gift.optString("description", "");
+                    TextView row = new TextView(context);
+                    row.setText(details.isEmpty() ? name : name + "\\n" + details);
+                    row.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                    row.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+                    row.setPadding(dp(12), dp(12), dp(12), dp(12));
+                    row.setBackground(Theme.createRoundRectDrawable(dp(8), getThemedColor(Theme.key_windowBackgroundGray)));
+                    LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    rowParams.bottomMargin = dp(6);
+                    giftsList.addView(row, rowParams);
+                }
+            } catch (JSONException e) {
+                giftsStatus.setText("Visual gift data could not be read. Clear the list to start again.");
+            }
+        };
+        refreshGifts.run();
+
+        addGiftButton.setOnClickListener(v -> {
+            String name = giftNameInput.getText().toString().trim();
+            String details = giftDescriptionInput.getText().toString().trim();
+            if (name.isEmpty()) {
+                giftsStatus.setText("Enter a display name first.");
+                return;
+            }
+            if (name.length() > 80 || details.length() > 180) {
+                giftsStatus.setText("Keep the name under 80 characters and the description under 180.");
+                return;
+            }
+            try {
+                JSONArray gifts = new JSONArray(preferences.getString(giftsKey, "[]"));
+                if (gifts.length() >= 50) {
+                    giftsStatus.setText("The local preview list can contain up to 50 entries.");
+                    return;
+                }
+                JSONObject gift = new JSONObject();
+                gift.put("name", name);
+                gift.put("description", details);
+                gift.put("created_at", System.currentTimeMillis());
+                gifts.put(gift);
+                preferences.edit().putString(giftsKey, gifts.toString()).apply();
+                giftNameInput.setText("");
+                giftDescriptionInput.setText("");
+                giftsStatus.setText("Visual gift saved on this device only.");
+                refreshGifts.run();
+            } catch (JSONException e) {
+                giftsStatus.setText("Could not save this visual gift.");
+            }
+        });
+
+        clearGiftsButton.setOnClickListener(v -> {
+            preferences.edit().remove(giftsKey).apply();
+            giftsStatus.setText("Visual gift list cleared. Telegram gift data was not changed.");
+            refreshGifts.run();
+        });
+
         return fragmentView = root;
     }
 }
