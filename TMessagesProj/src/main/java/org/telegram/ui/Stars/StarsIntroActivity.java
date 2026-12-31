@@ -17,6 +17,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -510,7 +511,15 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
 
         final SpannableStringBuilder sb = new SpannableStringBuilder();
         sb.append(starBalanceIcon);
-        sb.append(formatStarsAmount(s.getBalance(), 0.66f, ' '));
+        SharedPreferences visualGramPreferences = getContext().getSharedPreferences("visualgram_local", Context.MODE_PRIVATE);
+        String localStarsOverride = visualGramPreferences.getString("stars_display_override_account_" + currentAccount, null);
+        if (localStarsOverride != null) {
+            sb.append(localStarsOverride);
+            starBalanceTitleView.setText("VisualGram local display preview");
+        } else {
+            sb.append(formatStarsAmount(s.getBalance(), 0.66f, ' '));
+            starBalanceTitleView.setText(LocaleController.getString(R.string.YourStarsBalance));
+        }
         starBalanceTextView.setText(sb);
 
         buyButton.setText(LocaleController.getString(s.getBalance().amount > 0 ? R.string.StarsBuyMore : R.string.StarsBuy), true);
