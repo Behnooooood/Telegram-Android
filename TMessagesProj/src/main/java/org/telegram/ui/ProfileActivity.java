@@ -102,6 +102,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -674,6 +678,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int noteRow;
     private int locationRow;
     private int userInfoRow;
+    private int visualGramGiftsPreviewRow;
     private int channelInfoRow;
     private int usernameRow;
     private int notificationsDividerRow;
@@ -11281,6 +11286,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         phoneRow = -1;
         noteRow = -1;
         userInfoRow = -1;
+        visualGramGiftsPreviewRow = -1;
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
@@ -11507,6 +11513,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 infoEndRow = rowCount - 1;
                 infoSectionRow = rowCount++;
 
+                if (myProfile) {
+                    visualGramGiftsPreviewRow = rowCount++;
+                }
                 if (agentSettings != null && !agentSettings.keys.isEmpty()) {
                     agentProvidersStartRow = rowCount;
                     rowCount += agentSettings.keys.size();
@@ -14314,7 +14323,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     TextCell textCell = (TextCell) holder.itemView;
                     textCell.setColors(Theme.key_windowBackgroundWhiteGrayIcon, Theme.key_windowBackgroundWhiteBlackText);
                     textCell.setTag(Theme.key_windowBackgroundWhiteBlackText);
-                    if (position == settingsTimerRow) {
+                    if (position == visualGramGiftsPreviewRow) {
+                        SharedPreferences preferences = mContext.getSharedPreferences("visualgram_local", Context.MODE_PRIVATE);
+                        String rawGifts = preferences.getString("visual_gifts_account_" + currentAccount, "[]");
+                        StringBuilder giftNames = new StringBuilder();
+                        try {
+                            JSONArray gifts = new JSONArray(rawGifts);
+                            for (int i = 0; i < gifts.length(); i++) {
+                                JSONObject gift = gifts.optJSONObject(i);
+                                if (gift == null) continue;
+                                String name = gift.optString("name", "").trim();
+                                if (name.isEmpty()) continue;
+                                if (giftNames.length() > 0) giftNames.append(", ");
+                                giftNames.append(name);
+                            }
+                        } catch (JSONException ignored) {
+                        }
+                        String value = giftNames.length() == 0 ? "No local preview gifts" : giftNames.toString();
+                        textCell.setTextAndValue("Visual gifts preview", value, false, false);
+                    } else if (position == settingsTimerRow) {
                         TLRPC.EncryptedChat encryptedChat = getMessagesController().getEncryptedChat(DialogObject.getEncryptedChatId(dialogId));
                         String value;
                         if (encryptedChat.ttl == 0) {
@@ -14983,6 +15010,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
             } else if (position == noteRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE_2;
+            } else if (position == visualGramGiftsPreviewRow) {
+                return VIEW_TYPE_TEXT;
             } else if (position == userInfoRow || position == channelInfoRow || position == bioRow) {
                 return VIEW_TYPE_ABOUT_LINK;
             } else if (position == settingsTimerRow || position == settingsKeyRow || position == reportRow || position == reportReactionRow || position == deleteReactionRow ||
