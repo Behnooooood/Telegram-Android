@@ -96,7 +96,30 @@ import me.vkryl.android.animator.FactorAnimator;
 
 public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
 
+    private int visualGramChatsTapCount;
+    private long visualGramFirstChatsTapAt;
+
     public static final int TABS_COUNT = 4;
+
+    private boolean handleVisualGramChatsTap() {
+        final long now = android.os.SystemClock.elapsedRealtime();
+        if (visualGramFirstChatsTapAt == 0 || now - visualGramFirstChatsTapAt > 1000L) {
+            visualGramChatsTapCount = 0;
+            visualGramFirstChatsTapAt = now;
+        }
+        visualGramChatsTapCount++;
+        if (visualGramChatsTapCount < 3) {
+            return false;
+        }
+        resetVisualGramChatsTap();
+        presentFragment(new VisualGramActivity());
+        return true;
+    }
+
+    private void resetVisualGramChatsTap() {
+        visualGramChatsTapCount = 0;
+        visualGramFirstChatsTapAt = 0;
+    }
     /**
      * The first two pages follow the news_feed app config: News, Chats when it lets this user have News; Chats, Contacts
      * when it doesn't. The app starts at Chats either way ({@link #getStartPosition}).
@@ -399,6 +422,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabs[index].setOnClickListener(v -> {
                 if (viewPager.isManualScrolling() || viewPager.isTouch()) {
                     return;
+                }
+
+                if (index == INDEX_CHATS) {
+                    if (handleVisualGramChatsTap()) {
+                        return;
+                    }
+                } else {
+                    resetVisualGramChatsTap();
                 }
 
                 final int position = indexToPosition(index); // News moves Chats: the position is the one now
