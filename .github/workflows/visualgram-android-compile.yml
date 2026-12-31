@@ -55,7 +55,8 @@ jobs:
       - name: Install Android build packages
         shell: bash
         run: |
-          yes | "$ANDROID_SDK_MANAGER" --licenses
+          # Feed a finite batch of license confirmations; avoid yes(1) SIGPIPE under pipefail.
+          printf 'y\n%.0s' {1..100} | "$ANDROID_SDK_MANAGER" --licenses
           "$ANDROID_SDK_MANAGER" --install "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Set up Gradle
