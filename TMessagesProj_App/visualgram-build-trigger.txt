@@ -1,0 +1,1 @@
+Trigger a fresh VisualGram APK build for the standalone package configuration.
