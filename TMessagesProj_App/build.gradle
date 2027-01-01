@@ -71,7 +71,7 @@ android {
             debuggable true
             jniDebuggable true
             signingConfig signingConfigs.debug
-            applicationIdSuffix ".web"
+            applicationIdSuffix ".visualgram"
             minifyEnabled false
             shrinkResources false
             multiDexEnabled true
@@ -83,7 +83,7 @@ android {
             debuggable false
             jniDebuggable false
             signingConfig signingConfigs.release
-            applicationIdSuffix ".web"
+            applicationIdSuffix ".visualgram"
             minifyEnabled true
             shrinkResources true
             multiDexEnabled true
@@ -92,6 +92,7 @@ android {
         }
 
         release {
+            applicationIdSuffix ".visualgram"
             debuggable false
             jniDebuggable false
             signingConfig signingConfigs.release
